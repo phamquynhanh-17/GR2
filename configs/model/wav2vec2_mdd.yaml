@@ -1,0 +1,56 @@
+# =============================================================================
+# Wav2Vec2 MDD (Mispronunciation Detection & Diagnosis) Model Configuration
+# =============================================================================
+#
+# Extends the base wav2vec2_ctc config with MDD-specific settings.
+# This model adds Goodness of Pronunciation (GOP) scoring and
+# mispronunciation diagnosis capabilities on top of CTC phoneme recognition.
+#
+# MDD Pipeline:
+#   1. CTC phoneme recognition (inherited from wav2vec2_ctc)
+#   2. GOP score computation from CTC posterior probabilities
+#   3. Mispronunciation detection via GOP thresholding
+#   4. Diagnosis classification (correct / substitution / deletion / insertion)
+#
+# Usage:
+#   python scripts/train.py model=wav2vec2_mdd
+#   python scripts/train.py model=wav2vec2_mdd model.mdd_threshold=-4.0
+# =============================================================================
+
+# Inherit all settings from the base CTC model
+defaults:
+  - wav2vec2_ctc
+
+# ---------------------------------------------------------------------------
+# Goodness of Pronunciation (GOP)
+# ---------------------------------------------------------------------------
+
+# Enable GOP score computation from CTC log-posteriors
+# GOP(p, t) = log P(p | o_t) - max_{q != p} log P(q | o_t)
+# where p is the canonical phoneme, o_t is the observation at time t
+gop_enabled: true
+
+# ---------------------------------------------------------------------------
+# MDD detection settings
+# ---------------------------------------------------------------------------
+
+# Threshold for binary mispronunciation detection based on log-posterior GOP scores
+# Phonemes with GOP score below this threshold are flagged as mispronounced
+# Consistent with inference.gop_threshold (-5.0): more negative = more lenient,
+# closer to 0.0 = more strict
+mdd_threshold: -5.0
+
+# ---------------------------------------------------------------------------
+# Diagnosis labels
+# ---------------------------------------------------------------------------
+
+# Classification labels for mispronunciation diagnosis
+#   - correct:      Phoneme pronounced correctly
+#   - substitution: Phoneme replaced with a different phoneme
+#   - deletion:     Expected phoneme is missing / not produced
+#   - insertion:    Extra phoneme inserted where none was expected
+diagnosis_labels:
+  - correct
+  - substitution
+  - deletion
+  - insertion

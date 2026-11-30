@@ -1,0 +1,42 @@
+# =============================================================================
+# Japanese Mispronunciation Detection (MDD) - Python Dependencies
+# =============================================================================
+# Install: pip install -r requirements.txt
+# For development: pip install -r requirements.txt -r requirements-dev.txt
+#                  or: pip install -e ".[dev]"
+# =============================================================================
+
+# --- Deep Learning Framework ---
+torch>=2.1
+torchaudio>=2.1
+
+# --- Transformers & Datasets ---
+transformers>=4.35,<5.0
+datasets>=2.16,<5.1
+
+# --- Training Framework ---
+pytorch-lightning>=2.1
+
+# --- Configuration Management ---
+hydra-core>=1.3
+omegaconf>=2.3
+
+# --- Experiment Tracking ---
+wandb
+tensorboard
+
+# --- Audio Processing ---
+librosa
+soundfile
+
+# --- Evaluation Metrics ---
+jiwer
+
+# --- Scientific Computing & Data ---
+scikit-learn
+pandas
+numpy
+
+# --- Visualization ---
+matplotlib
+seaborn

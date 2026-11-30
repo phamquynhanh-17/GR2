@@ -1,0 +1,108 @@
+# =============================================================================
+# Japanese MDD Dataset Configuration
+# =============================================================================
+#
+# Configuration for the Japanese mispronunciation detection dataset.
+# Handles audio loading, preprocessing, phoneme vocabulary, and data
+# augmentation for training robust MDD models.
+#
+# Expected data layout:
+#   ${data_dir}/
+#     ├── audio/              # Raw audio files (WAV, 16kHz mono)
+#     ├── manifests/
+#     │   ├── train.json      # Training manifest
+#     │   ├── val.json        # Validation manifest
+#     │   └── test.json       # Test manifest
+#     └── phoneme_vocab.json  # Phoneme-to-ID mapping
+#
+# Manifest format (JSON Lines):
+#   {"audio_path": "...", "text": "...", "phonemes": "...",
+#    "canonical": "...", "duration": 3.2, "speaker_id": "..."}
+#
+# Usage:
+#   python scripts/train.py data=japanese_mdd
+#   python scripts/train.py data=japanese_mdd data.max_duration_s=20.0
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Data paths
+# ---------------------------------------------------------------------------
+
+# Root directory containing the dataset
+data_dir: "data/japanese_mdd"
+
+# Manifest files with audio paths, transcriptions, and phoneme annotations
+manifest:
+  train: "${data.data_dir}/manifests/train.json"
+  val: "${data.data_dir}/manifests/val.json"
+  test: "${data.data_dir}/manifests/test.json"
+
+# Path to the phoneme vocabulary file (maps phoneme strings to integer IDs)
+phoneme_vocab_path: "${data.data_dir}/phoneme_vocab.json"
+
+# ---------------------------------------------------------------------------
+# Audio preprocessing
+# ---------------------------------------------------------------------------
+
+# Target sample rate in Hz (Wav2Vec2 requires 16kHz)
+sample_rate: 16000
+
+# Maximum audio duration in seconds (longer clips are discarded)
+max_duration_s: 15.0
+
+# Minimum audio duration in seconds (shorter clips are discarded)
+min_duration_s: 0.5
+
+# Whether to normalize audio waveforms to zero mean and unit variance
+normalize_audio: true
+
+# ---------------------------------------------------------------------------
+# Data loading
+# ---------------------------------------------------------------------------
+
+# Number of parallel workers for data loading
+num_workers: 4
+
+# Pin memory for faster GPU transfer
+pin_memory: true
+
+# Prefetch factor (number of batches to prefetch per worker)
+prefetch_factor: 2
+
+# ---------------------------------------------------------------------------
+# Data augmentation
+# ---------------------------------------------------------------------------
+
+augmentation:
+  # Whether to apply augmentation (disable for val/test automatically)
+  enabled: true
+
+  # SpecAugment: frequency and time masking applied to spectral features
+  specaugment:
+    enabled: true
+    # Number of frequency mask bands
+    freq_masks: 2
+    # Maximum width of each frequency mask (in mel bins)
+    freq_mask_max_width: 27
+    # Number of time mask bands
+    time_masks: 2
+    # Maximum width of each time mask (in time steps)
+    time_mask_max_width: 100
+
+  # Additive noise augmentation
+  noise:
+    enabled: true
+    # Path to noise audio files directory (e.g., MUSAN or custom noise set)
+    noise_dir: "data/noise"
+    # SNR range in dB [min, max] — randomly sampled per utterance
+    snr_range: [5, 20]
+    # Probability of applying noise augmentation to a given sample
+    probability: 0.5
+
+  # Speed perturbation (changes tempo without affecting pitch)
+  speed_perturb:
+    enabled: true
+    # Speed factors to randomly choose from
+    factors: [0.9, 1.0, 1.1]
+    # Probability of applying speed perturbation
+    probability: 0.5

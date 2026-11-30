@@ -1,0 +1,97 @@
+# =============================================================================
+# Wav2Vec2 CTC Model Configuration
+# =============================================================================
+#
+# Base configuration for the Wav2Vec2-based CTC phoneme recognition model.
+# Uses the XLS-R 300M multilingual pretrained model as the backbone, which
+# provides strong cross-lingual speech representations for Japanese phoneme
+# recognition.
+#
+# Architecture overview:
+#   Feature Encoder (CNN) -> Transformer Encoder -> CTC Linear Head
+#
+# Usage:
+#   python scripts/train.py model=wav2vec2_ctc
+#   python scripts/train.py model=wav2vec2_ctc model.hidden_dropout=0.2
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Pretrained model
+# ---------------------------------------------------------------------------
+
+# HuggingFace model identifier for the pretrained backbone
+# XLS-R 300M: multilingual model trained on 436K hours of speech in 128 langs
+pretrained_model_name: "facebook/wav2vec2-xls-r-300m"
+
+# ---------------------------------------------------------------------------
+# Freezing strategy
+# ---------------------------------------------------------------------------
+
+# Freeze the CNN feature encoder (recommended to preserve learned acoustic features)
+freeze_feature_encoder: true
+
+# Number of training steps before unfreezing the base transformer model
+# Allows the CTC head to warm up before fine-tuning the full model
+# Set to 0 to never freeze the base model
+freeze_base_model_steps: 1000
+
+# ---------------------------------------------------------------------------
+# CTC loss
+# ---------------------------------------------------------------------------
+
+# Reduction method for CTC loss: "mean" averages over batch, "sum" sums
+ctc_loss_reduction: "mean"
+
+# ---------------------------------------------------------------------------
+# Output vocabulary
+# ---------------------------------------------------------------------------
+
+# Number of output phoneme classes (Japanese phoneme set, indices 0..46)
+# Includes: special tokens (<pad>, <blank>, <unk>, <sil>, |), vowels,
+# consonants (including "ts"), palatalized/affricate phones, and moraic units
+num_phonemes: 47
+
+# CTC blank token index matching <blank> in JapanesePhonemeSet
+blank_id: 1
+
+# ---------------------------------------------------------------------------
+# Regularization - Dropout
+# ---------------------------------------------------------------------------
+
+# Dropout applied to hidden states in the transformer layers
+hidden_dropout: 0.1
+
+# Dropout applied to attention weights
+attention_dropout: 0.1
+
+# Dropout applied after the feature projection layer (CNN -> Transformer)
+feat_proj_dropout: 0.0
+
+# ---------------------------------------------------------------------------
+# Regularization - Masking (SpecAugment-style in the model)
+# ---------------------------------------------------------------------------
+
+# Probability of masking a time step in the latent feature space
+# Acts as built-in data augmentation within the model
+mask_time_prob: 0.05
+
+# ---------------------------------------------------------------------------
+# Regularization - Layer drop
+# ---------------------------------------------------------------------------
+
+# Probability of dropping an entire transformer layer during training
+# Provides regularization and can speed up training
+layerdrop: 0.1
+
+# Enable gradient checkpointing in Wav2Vec2 transformer layers to reduce VRAM usage
+gradient_checkpointing: false
+
+# ---------------------------------------------------------------------------
+# Goodness of Pronunciation (GOP) scoring
+# ---------------------------------------------------------------------------
+
+# Enable GOPScoringHead during training/validation/evaluation
+gop_enabled: true
+
+# Default GOP threshold separating correct (>=) vs mispronounced (<) phonemes
+gop_threshold: -5.0

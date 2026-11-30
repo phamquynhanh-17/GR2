@@ -1,0 +1,36 @@
+# =============================================================================
+# Japanese Mispronunciation Detection (MDD) - Main Hydra Configuration
+# =============================================================================
+#
+# This is the top-level Hydra config that composes all sub-configs.
+# Override any setting from the command line:
+#   python scripts/train.py experiment_name=my_exp seed=123
+#   python scripts/train.py model=wav2vec2_mdd training.optimizer.learning_rate=1e-4
+#
+# Config groups:
+#   model/     - Model architecture and pretrained weights
+#   data/      - Dataset paths, preprocessing, and augmentation
+#   training/  - Training hyperparameters, scheduler, logging
+#   inference/ - Inference and evaluation settings
+# =============================================================================
+
+defaults:
+  - model: wav2vec2_ctc
+  - data: japanese_mdd
+  - training: default
+  - inference: default
+  - _self_
+
+# ---------------------------------------------------------------------------
+# Global settings
+# ---------------------------------------------------------------------------
+
+# Random seed for reproducibility across all libraries (torch, numpy, random)
+seed: 42
+
+# Human-readable experiment name used for logging and output directory naming
+experiment_name: japanese_mdd
+
+# Root directory for all outputs (checkpoints, logs, predictions)
+# Hydra will create a timestamped subdirectory under this path
+output_dir: outputs

@@ -1,0 +1,87 @@
+# =============================================================================
+# Inference Configuration
+# =============================================================================
+#
+# Settings for running inference and evaluation with trained MDD models.
+# Supports single-file and batch inference with configurable output formats.
+#
+# Usage:
+#   python scripts/inference.py inference=default inference.checkpoint_path=path/to/best.ckpt
+#   python scripts/inference.py inference.batch_size=4 inference.device=cuda:0
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# Model loading
+# ---------------------------------------------------------------------------
+
+# Path to the trained model checkpoint (.ckpt file)
+checkpoint_path: null
+
+# ---------------------------------------------------------------------------
+# Inference settings
+# ---------------------------------------------------------------------------
+
+# Batch size for inference (1 = process one utterance at a time)
+# Increase for faster batch evaluation on GPU
+batch_size: 1
+
+# Device for inference: "auto" selects GPU if available, else CPU
+# Can also be "cpu", "cuda", "cuda:0", "cuda:1", etc.
+device: "auto"
+
+# ---------------------------------------------------------------------------
+# Decoding
+# ---------------------------------------------------------------------------
+
+# Beam search beam size for CTC decoding
+# 1 = greedy decoding (fastest), >1 = beam search (better quality)
+beam_size: 1
+
+# CTC blank token handling during decoding
+collapse_repeated: true
+
+# ---------------------------------------------------------------------------
+# GOP (Goodness of Pronunciation) settings
+# ---------------------------------------------------------------------------
+
+# GOP score threshold for mispronunciation detection
+# Phonemes with log-posterior GOP scores below this are flagged
+# More negative = more lenient, less negative = more strict
+gop_threshold: -5.0
+
+# Whether to compute per-phoneme GOP scores
+compute_gop: true
+
+# ---------------------------------------------------------------------------
+# Output settings
+# ---------------------------------------------------------------------------
+
+# Output format: "json" (structured), "tsv" (tabular), or "text" (plain)
+output_format: "json"
+
+# Output file path (null = stdout)
+output_path: null
+
+# Whether to include detailed per-phoneme scores in the output
+include_phoneme_detail: true
+
+# Whether to include the raw audio waveform info in the output
+include_audio_info: false
+
+# ---------------------------------------------------------------------------
+# Evaluation metrics (when ground truth is available)
+# ---------------------------------------------------------------------------
+
+evaluation:
+  # Compute evaluation metrics if ground truth annotations are provided
+  compute_metrics: true
+
+  # Metrics to compute
+  metrics:
+    - "phoneme_error_rate"    # PER: phoneme-level edit distance
+    - "mdd_precision"         # Precision for mispronunciation detection
+    - "mdd_recall"            # Recall for mispronunciation detection
+    - "mdd_f1"                # F1 score for mispronunciation detection
+    - "false_acceptance_rate"  # FAR: accepting mispronounced as correct
+    - "false_rejection_rate"   # FRR: rejecting correctly pronounced
+    - "diagnostic_accuracy"    # Accuracy of substitution/deletion/insertion labels
